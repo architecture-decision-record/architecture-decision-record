@@ -1,6 +1,6 @@
 ---
 name: architecture-decision-record-skill
-description: Use when a user wants to create, write, name, place, or organize an Architecture Decision Record (ADR) in a software project — e.g. "write an ADR for choosing a database", "document this architecture decision", "set up an adr/ or decisions/ directory", "which ADR template should I use", "supersede an old ADR". Covers picking a template, naming the file, filling in context/decision/consequences, and deciding whether a decision even needs an ADR.
+description: Use when a user wants to create, write, name, place, or organize an Architecture Decision Record (ADR) in a software project — e.g. "write an ADR for choosing a database", "document this architecture decision", "set up an adr/ or decisions/ directory", "which ADR template should I use", "supersede an old ADR". Covers picking a template, naming the file, filling in context/decision/consequences, and deciding whether a decision even needs an ADR. Not for editing the architecture-decision-record repository itself (templates, translations, site) - use architecture-decision-record-maintainer-skill for that.
 ---
 
 # Architecture decision record (ADR) skill
@@ -121,3 +121,23 @@ mention (don't set these up unprompted):
 
 Full background, more templates, and further reading live in the
 [architecture-decision-record repo](https://github.com/joelparkerhenderson/architecture-decision-record).
+
+## 8. Where to read more (in a checkout of the repo)
+
+- `README.md` - the English overview: what an ADR is, how to start, file
+  names, tips for writing, teamwork advice and questions, fitness functions.
+- `locales/en-001/templates/` - one directory per template (`index.md`);
+  `locales/en-001/examples/` - worked examples (CSS framework, databases, etc.).
+- `locales/en-001/documents/` - the same prose sections as the README, one
+  directory each (e.g. `how-to-start-using-adrs`, `file-name-conventions-for-adrs`).
+- `locales/<code>/` - translations; directory names are translated too, so
+  find a locale's pages by browsing its `index.md`, not by guessing English slugs.
+- Website: <https://architecture-decision-record.github.io/> - the same content, browsable and searchable per language.
+
+## Troubleshooting
+
+- *"Which template?"* Default to Nygard; switch only when the user names a need from the table in step 4.
+- *Existing ADRs use a different layout.* Match them; do not mix templates inside one project unless asked.
+- *Decision keeps growing.* It is probably several decisions: split into one ADR each and link them.
+- *Old ADR is wrong now.* Supersede it (step 6); do not rewrite history silently.
+- *User wants to change this repo's own templates or translations.* Switch to `architecture-decision-record-maintainer-skill`.

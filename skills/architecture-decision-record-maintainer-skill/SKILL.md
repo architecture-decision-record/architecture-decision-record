@@ -1,132 +1,92 @@
 ---
 name: architecture-decision-record-maintainer-skill
-description: Use when working ON the joelparkerhenderson/architecture-decision-record repository itself (this repo) — adding or editing a decision-record template, example, tool/guardrail link, or translation; reviewing a contributor's PR against it; or keeping README.md and locales/en-001/ in sync. Not for writing an ADR for some other project — use architecture-decision-record-skill for that.
+description: Use when working ON the joelparkerhenderson/architecture-decision-record repository itself - adding or editing a decision-record template, example, or document in locales/en-001; translating a locale; changing the SvelteKit website; updating counts, llms.txt, or these skills; running the locale audit and site checks; committing, pushing, and publishing the site subtree; or reviewing a contributor's PR. Not for writing an ADR in some other project - use architecture-decision-record-skill for that.
 ---
 
-# architecture-decision-record repo maintainer skill
+# architecture-decision-record maintainer skill
 
-Helps maintain *this* repository: a curated collection of ADR templates,
-examples, teamwork guidance, and tool/guardrail links, published as
-`README.md` and mirrored per-locale under `locales/`.
+This repo is a content-and-translation project: ADR templates, examples, and
+documents (English source in `locales/en-001`, translated into many locales),
+a SvelteKit website, and two Claude Code skills. It is spec-driven.
 
-## Repo layout
+## Read first (canonical guidance)
+
+1. `AGENTS.md` (root): map, rules, pre-commit checklist. `CLAUDE.md` is not used here; `AGENTS.md` is canonical.
+2. `spec/README.md` is the **single source of truth**: `repository.md` (layout, counts, verification, delivery), `content.md`, `locales.md`, `website.md`, `agents.md`, and `locale-specific-search-picker/`. If a README, skill, `llms.txt`, or the site disagrees with the spec, fix that file (or change the spec deliberately first).
+3. `AGENTS/*.md`: step-by-step task guides, indexed by `AGENTS/README.md`: `translate-locale`, `add-template`, `add-example`, `update-website`, `publish`, `review`.
+4. `architecture-decision-record.github.io/AGENTS.md`: website working rules.
+5. `CONTRIBUTING.md`: the contributor-facing version of the check commands.
+
+Do not hard-code counts (documents, templates, examples, locales) from memory or
+from this file: they change, and the spec and `static/llms.json` are where they
+are recorded. Run `ls locales/en-001/{documents,templates,examples}` for the truth.
+
+## Layout
 
 ```
-README.md                    canonical English content — most PRs touch only this
-locales/README.md            language index (links to locales/<lang>/)
-locales/index.md             same, duplicate for the doc-site renderer
-locales/<lang>/documents/    per-section mirrors of README.md prose sections
-locales/<lang>/examples/     one dir per ADR example, each with index.md + README.md
-locales/<lang>/templates/    one dir per ADR template, each with index.md (+ LICENSE.md)
-locales/en-001/ ... fi-001/  source-of-truth English (en-001) plus 29 other locales,
-                             each named <language>-<region> (e.g. de-001, zh-tw, cy-gb);
-                             section dirs are translated (documents, examples, templates)
+README.md                        English overview (also parsed to build the site guide)
+spec/  AGENTS/  AGENTS.md        specification, task guides, agent rules
+skills/                          the two skills (user + this one); user skill has reference/{templates,writing-guide}.md
+locales/index.md                 locale index (locales/README.md is a symlink to it)
+locales/en-001/                  source-of-truth English: documents/, templates/, examples/, root index.md
+locales/<lang>-<region>/         translations; section and page directory names are translated too
+scripts/audit-locales.py         locale audit (must exit 0)
+scripts/build-locale-sitemaps.py, tools/gen_sitemap.py   sitemap generation
+docs/audits/                     recorded audit write-ups
+architecture-decision-record.github.io/   SvelteKit site, published via git subtree
 ```
 
-Every content directory has an `index.md` and (where meant for GitHub
-browsing) a `README.md` that is a symlink to `index.md` (`ln -s index.md README.md`)
-— edit only `index.md`.
-`.locale-peer-id` files are opaque IDs used by the maintainer's own
-translation/sync tooling; never hand-edit them, and don't worry about
-regenerating them.
+## Hard rules (from AGENTS.md / spec)
 
-## The `<div class="include">` mirroring pattern
+- Edit English in `locales/en-001` first, then translate; never the reverse.
+- In every content directory `README.md` is a **symlink to `index.md`** (`ln -s index.md README.md`). Edit `index.md` only. Symlinks of that kind are the only ones allowed.
+- Never hand-edit `.locale-peer-id` files; a new page gets one fresh 32-hex id in `en-001`, copied to every locale.
+- Never translate `LICENSE.md` files; keep product names, code, and URLs untranslated.
+- Never hand-edit generated files: `architecture-decision-record.github.io/src/content/`, `src/lib/locale-pages.json`, `static/llms.txt`, `static/llms.json`, `static/search/*`, sitemaps. Regenerate with `pnpm run content`.
+- Translate locales one at a time, serially, not with parallel subagents.
+- When counts change (templates, examples, locales), update the spec, regenerate llms files, and update both skills together.
+- Keep `AGENTS.md` under 40,000 bytes; put detail in `spec/`.
 
-Several `README.md` sections are wrapped like this:
+## Common tasks
 
-```html
-<div class="include" data-path="locales/en-001/documents/how-to-start-using-adrs">
+- **Add a template**: follow `AGENTS/add-template.md`. Create `locales/en-001/templates/decision-record-template-<by|for|of|using>-<name>/index.md` (+ `README.md` symlink, `LICENSE.md` if the source carries one, fresh `.locale-peer-id`); add it to the `Templates:` list and the "ADR example templates" section of `README.md` and to the templates section index; then translate to all locales; update spec counts and `reference/templates.md` in the user skill.
+- **Add an example**: `AGENTS/add-example.md`; new directory under `locales/en-001/examples/<slug>/`, link it from the examples index, translate.
+- **Add a tool or guardrail link**: edit the relevant `README.md` section (guardrails: paragraph under "Decision guardrails for pull requests" plus a bullet under `Tools:` in "For more information"; general tools: only the `Tools:` bullet). Terse, factual, vendor-neutral, license noted if open source. The README sections are wrapped in `<div class="include" data-path="locales/en-001/documents/...">`; keep the wrapped content and the matching `locales/en-001/documents/<slug>/index.md` consistent.
+- **Translate a locale**: `AGENTS/translate-locale.md`: build the slug map, translate documents, templates, examples, section indexes, root `index.md`; copy peer ids; register in `locales/index.md` and `LOCALES` in `src/lib/locales.js`; run the audit and `pnpm run content`.
+- **Website changes**: `AGENTS/update-website.md` and `spec/website.md`.
 
-## How to start using ADRs
-...
-</div>
+## Build, test, check
+
+```sh
+python3 scripts/audit-locales.py        # locale audit; must exit 0
+cd architecture-decision-record.github.io
+pnpm install
+pnpm run content                        # regenerate; must leave no uncommitted changes
+pnpm test                               # node --test tests/*.test.mjs (language router)
+pnpm run check                          # svelte-kit sync + svelte-check
+pnpm run build                          # generate llms/sitemap, vite build, locale sitemaps
+pnpm run verify                         # crawl built site: 0 broken links/anchors
+pnpm run a11y                           # axe-core on key pages and 45 themes (PW_CHANNEL=chrome to use installed Chrome)
 ```
 
-The wrapped content is duplicated (sometimes with tiny wording drift) in
-`locales/en-001/documents/<slug>/index.md`. In practice, **contributor PRs only
-ever touch `README.md`**, editing content inside these divs directly — see
-recent history (`git log --stat -- README.md`, and note it's the only file
-changed in typo fixes, new tool links, etc.). Assume the repo owner's own
-tooling reconciles `locales/en-001/documents/` and the other-language
-translations from `README.md` afterward; don't attempt to keep them in sync
-yourself unless the user explicitly asks you to edit inside `locales/`.
+CI (`.github/workflows/ci.yml`) runs the audit and all of the above on every push and PR. `.github/workflows/publish-site.yml` handles site publishing. The MADR template's four `0005-example.md` placeholder links are the only accepted link failures.
 
-**Practical rule:** for prose changes to an existing `## Section` in
-`README.md` (wording tweaks, typo fixes, new paragraphs of guidance),
-edit `README.md` only.
+## Commit, push, publish
 
-## Adding a new tool / guardrail link
+- Commits: SSH-signed, present-tense imperative titles, trailer `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` for Claude-assisted work; stage files by path; do not sweep in unrelated changes.
+- `git push origin main` pushes to all configured push URLs (GitHub org mirror and GitLab; check `git remote -v`).
+- If anything under `architecture-decision-record.github.io/` changed, publish the subtree (`spec/website.md#publishing`):
+  `git subtree push --prefix=architecture-decision-record.github.io git@github.com:architecture-decision-record/architecture-decision-record.github.io.git main`
+- Never force-push or rewrite history unless explicitly asked; if the user says hold off, hold off. Report commit hash, push result, and subtree range; do not claim the site redeployed unless checked.
+- The working tree is often shared with other sessions and may hold uncommitted work: check `git status` before staging.
 
-This repo tracks two different kinds of external tool:
+## Reviewing a contributor PR
 
-1. **A PR/CI guardrail** (something that gates or surfaces ADRs on a pull
-   request) — add it in **two** places in `README.md`:
-   - A short paragraph under `## Decision guardrails for pull requests`
-     (name as a link, what it does, CI/hook compatibility, license).
-   - A one-line bullet under `Tools:` in `## For more information`.
-2. **A general-purpose tool** (CLI, framework support, AI agent skill, etc.,
-   not specifically a PR guardrail) — add it only under `Tools:` in
-   `## For more information`.
+`AGENTS/review.md` is canonical. In short: is the change English-first in `en-001` (or README-only prose/link edits)? Do new templates/examples have index links, symlinks, and README entries? Are generated files regenerated, not hand-edited? Do the audit and CI checks pass? Is any new external tool genuinely ADR-related, with license and a one-line factual description? No unrelated reformatting.
 
-Follow the existing terse style: name as a markdown link, then a short
-factual description, license noted only if open source. See the "ADR Guard"
-and "Decision Guardian" entries as the pattern to match.
+## Pitfalls
 
-## Adding a new ADR template
-
-1. Create `locales/en-001/templates/decision-record-template-<slug>/index.md`
-   (and a `LICENSE.md` if the source template carries one, e.g. Nygard's).
-   Title the file `# Decision record template <by|for|using> <name>`, credit
-   the source with a link, then either narrative field descriptions or a
-   literal copy of the template's headings.
-2. Add the same content as `README.md` in that directory too (contributors
-   before you have kept these byte-identical — `diff` the two before
-   committing).
-3. Add a bullet linking to the new directory in **both**
-   `locales/en-001/templates/index.md` and `locales/en-001/templates/README.md`
-   (these two files are kept byte-identical — verify with `diff`).
-4. Add the template to `README.md` in **two** places:
-   - The `Templates:` bullet list near the top of the file.
-   - The `## ADR example templates` section further down, with a short
-     parenthetical characterizing it (e.g. "(simple and popular)",
-     "(more MBA-oriented, with costs, SWOT, and more opinions)").
-
-## Adding a new ADR example
-
-1. Create `locales/en-001/examples/<slug>/` with `index.md` (and matching
-   `README.md`) containing the worked example.
-2. Add a bullet in `locales/en-001/examples/index.md` (and its `README.md` twin).
-3. Add a bullet under `Examples:` near the top of `README.md` if it's
-   prominent enough to feature there (the top list is a curated subset, not
-   every example — check current entries before deciding).
-
-## Conventions to match
-
-- **Commit/PR titles**: present-tense imperative phrase, same convention
-  the repo recommends for ADR file names itself — e.g. "Add ADR Guard to
-  decision guardrails and tools", "Fix typo in C4 model description",
-  "Rename ADR example file to 'choose-database.md'".
-- **Link style**: `[Descriptive Name](url)` inline, not reference-style
-  links or bare URLs, except where a URL is the whole point (e.g. a raw
-  wikipedia link with a short label).
-- **Tone**: terse, factual, vendor-neutral. Avoid marketing language when
-  describing a third-party tool; state what it does and its license.
-- No CI, no build step, and no `CONTRIBUTING.md` exist in this repo —
-  don't invent one unless the user asks; the review process is plain GitHub
-  PR review by the repo owner.
-
-## Reviewing a contributor's PR against this repo
-
-Check for:
-- Only `README.md` changed (expected for prose/link additions — flag it as
-  unusual, not necessarily wrong, if `locales/` was hand-edited instead).
-- New template/example additions include the `locales/en-001/templates|examples`
-  directory *and* the corresponding `index.md`/link updates described above,
-  not just a `README.md` mention with nothing to link to.
-- New external tool/service links: is it a genuine ADR-related tool
-  (templates, tooling, guardrails, fitness functions), not off-topic?
-  License and a one-line factual description should be present.
-- Formatting matches surrounding style (heading level, bullet spacing —
-  this repo uses blank lines between list items in many sections).
-- No secrets, no unrelated reformatting/rewrapping of unrelated paragraphs
-  bundled into an unrelated change.
+- Older notes (and an earlier version of this skill) said "no CI, no build step, no CONTRIBUTING.md": that is no longer true; there is a spec, CI, a site build, and CONTRIBUTING.md.
+- Copying `README.md` instead of symlinking breaks the audit.
+- Forgetting to add a new locale to `LOCALES` or the locale index leaves it off the site picker.
+- Counts hard-coded in `AGENTS.md` and spec can lag the real tree; trust `ls` and the audit, then fix the doc.
