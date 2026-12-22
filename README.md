@@ -547,6 +547,8 @@ Tools:
 
 - [kgai - append-only decision log for AI coding agents, a machine-readable companion to ADR files](https://github.com/kgaidev/kgai)
 
+- [repository-standards - keeps decision records next to the code and specs; agent skills write them as decisions are made](https://github.com/repository-standards/core)
+
 - [wise-men-flash - a Claude Code skill that puts one hard decision to three subagents, one of them a Devil's Advocate, and returns a checked decision memo that keeps the strongest case against its own recommendation](https://github.com/Ali-expandings/wise-men-flash)
 
 Company-Specific Guidance:
