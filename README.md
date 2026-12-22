@@ -503,6 +503,8 @@ Templates:
 
 - [Template for documenting architecture alternatives and decisions (stackoverflow.com)](http://stackoverflow.com/questions/7104735/template-for-documenting-architecture-alternatives-and-decisions)
 
+- [Decision log template with an ADR-style record for each decision (codexum.ai)](https://codexum.ai/decision-log-template/?utm_source=github&utm_medium=referral&utm_campaign=adr-decision-log-template) - free Markdown download
+
 In-depth:
 
 - [ADMentor XML project (github.com)](https://github.com/IFS-HSR/ADMentor)
