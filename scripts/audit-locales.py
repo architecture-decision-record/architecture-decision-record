@@ -43,13 +43,11 @@ problems=collections.defaultdict(list)
 if os.system('python3 ../scripts/build-locale-sitemaps.py --check')!=0: problems['sitemaps'].append('a locale sitemap.xml is stale: run scripts/build-locale-sitemaps.py')
 for loc in locs:
     secs,pages=tree(loc)
-    # section dirs: map by peer id; examples section has empty id -> match by being the remaining
+    # section dirs: map by peer id
     kinds={}
     for s,sid in secs.items():
         for k,v in enkind.items():
             if sid and sid==v: kinds[s]=k
-    rem=[s for s in secs if s not in kinds]
-    if len(rem)==1: kinds[rem[0]]='examples'
     if sorted(kinds.values())!=sorted(SECS): problems[loc].append(f'section dirs not 3: {kinds}')
     if loc not in ENGLISH_VARIANTS:
         for s,k in kinds.items():
@@ -147,6 +145,6 @@ for root in [SRC]+locs:
                 if not os.path.exists(tgt): nlinks+=1; print('BROKEN LINK',p,u); continue
                 if frag and tgt.endswith('.md') and urllib.parse.unquote(frag).lower() not in anchors(tgt): nanch+=1; print('BAD ANCHOR',p,u)
 print(f"links: {nlinks} broken, anchors: {nanch} bad")
-real=[(l,p) for l in locs for p in problems.get(l,[]) if not p.startswith('(product')]
+real=[(l,p) for l in ['sitemaps']+locs for p in problems.get(l,[]) if not p.startswith('(product')]
 print('unresolved problems:',len(real))
 if nlinks or nanch or real: sys.exit(1)
