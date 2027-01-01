@@ -9,8 +9,6 @@
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/bahasa-pemrograman-java/</loc></url>
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/bahasa-pemrograman-python/</loc></url>
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/bahasa-pemrograman-rust/</loc></url>
-  <url><loc>https://architecture-decision-record.github.io/id-my/contoh/pangkalan-data-mysql/</loc></url>
-  <url><loc>https://architecture-decision-record.github.io/id-my/contoh/pangkalan-data-postgresql/</loc></url>
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/bekerja-dari-rumah/</loc></url>
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/editor-kode-pemrograman/</loc></url>
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/format-stempel-waktu/</loc></url>
@@ -34,6 +32,8 @@
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/opsi-autentikasi-dan-otorisasi/</loc></url>
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/orkestrasi-kontainer-docker-swarm/</loc></url>
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/orkestrasi-kontainer-kubernetes/</loc></url>
+  <url><loc>https://architecture-decision-record.github.io/id-my/contoh/pangkalan-data-mysql/</loc></url>
+  <url><loc>https://architecture-decision-record.github.io/id-my/contoh/pangkalan-data-postgresql/</loc></url>
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/pengembangan-perisian-agile/</loc></url>
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/penyimpanan-rahasia/</loc></url>
   <url><loc>https://architecture-decision-record.github.io/id-my/contoh/pustaka-bagan-untuk-visualisasi-data-dengan-typescript-dan-json/</loc></url>
